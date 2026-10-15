@@ -102,10 +102,18 @@ void reset_intr_state(void) {
     reg_read(REG_INT_SOURCE, &foo, 1);
 }
 
-uint8_t reading_validation(void) { // TODO: make better
+bool reading_validation(void) { // TODO: make better
     uint8_t foo;
     reg_read(REG_DEVID, &foo, 1);
-    return foo;
+    if (foo == DEVID) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
+void test_data(uint8_t *buffer) { // Grabs a single sample, to validate data
+    reg_read(REG_DATAX0, buffer, BPS);
 }
 
 void fetch_data(uint8_t *buffer) { // Optimized for speed, data needs further handling, used in main loop

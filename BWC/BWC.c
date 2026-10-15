@@ -33,7 +33,6 @@ void deepsleep(void) {
     low_power_pstate_until_gpio_pin_state(PIN_INTR, false, true, &pstate, NULL);
 }
 
-// TODO: Have a watchdog or smthn for connection attempts. Seems like it can hang...
 int main() {
     // Initialize as much as is strictly necessary to gather data
     stdio_init_all();
@@ -80,8 +79,28 @@ int main() {
     }
 
     if (strike_flag == false) { // Not a strike, booting up for first time, run usual set up
-
         strike_flag = false;
+
+        read_state_on();
+        sleep_ms(10); // ADXL343 needs at least ~1.4ms to turn setting on
+
+        intr_state_on();
+        sleep_ms(10); // ADXL343 needs at least ~1.4ms to turn setting on
+
+        // Check that we can communicate over SPI
+        if (reading_validation() == true) {
+            printf("Successfully communicating with ADXL343!\n");
+        } else {
+            printf("\n!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\nFALIURE communicating with ADXL343\n!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n\n");
+        }
+
+        // Get a single sample of data just to see what it looks like when flashing
+        uint8_t buf[BPS];
+        test_data(buf);
+        double x = G * (double)(int16_t)((buf[1] << 8) | buf[0]) / 256.0;
+        double y = G * (double)(int16_t)((buf[3] << 8) | buf[2]) / 256.0;
+        double z = G * (double)(int16_t)((buf[5] << 8) | buf[4]) / 256.0;
+        printf("\n----------\nTest data:\nX:%f\nY:%f\nZ:%f\n----------\n\n", x, y, z);
 
         for (int i = 0; (i < CONNECT_RETRY) && (wifi_status() != WIFI_IS_CONNECTED); i++) { // Attempt multiple times to connect to WiFi
             watchdog_update();                                                              // Feed the watchdog
@@ -94,12 +113,6 @@ int main() {
         printf("Time = %lld\n", get_time());
 
         set_mac(); // Must be called at the start to establish MAC address for future
-
-        read_state_on();
-        sleep_ms(10); // ADXL343 needs at least ~1.4ms to turn setting on
-
-        intr_state_on();
-        sleep_ms(10); // ADXL343 needs at least ~1.4ms to turn setting on
     }
 
     initialize_lfs(); // Initializes the filesystem, we do this last to not delay collecting samples

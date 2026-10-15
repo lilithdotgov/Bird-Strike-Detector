@@ -24,6 +24,8 @@ void intr_state_on(void);
 
 void reset_intr_state(void);
 
-uint8_t reading_validation(void);
+bool reading_validation(void);
+
+void test_data(uint8_t *);
 
 void fetch_data(uint8_t *);

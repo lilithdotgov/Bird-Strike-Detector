@@ -42,7 +42,7 @@
 #define DHCP_DOES_ARP_CHECK       0
 #define LWIP_DHCP_DOES_ACD_CHECK  0
 
-#ifndef NDEBUG
+#ifndef NDEBUG // NOTE: If CMake build is not in debug mode there will be no debug messages!
 #define LWIP_DEBUG         1
 #define LWIP_STATS         1
 #define LWIP_STATS_DISPLAY 1

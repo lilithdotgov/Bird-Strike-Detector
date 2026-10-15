@@ -71,9 +71,11 @@ void disconnect_from_wifi(void) { // Should not be called unless absolutely sure
             cyw43_arch_poll();
             sleep_ms(10); // Yield to prevent tight-loop lockups
         }
-
+        gpio_init(WLAN_PIN);
+        gpio_set_dir(WLAN_PIN, GPIO_OUT);
         gpio_put(WLAN_PIN, 0); // This kills power to the WLAN chip without causing the headache that cyw43_arch_deinit() induces
 
+        // Now we kill power to the other pins which are no longer needed
         const uint cyw_bus_pins[] = { 24, 25, 29 }; // CYW43 SPI DIO/CS/CLK pins
         for (int i = 0; i < 3; i++) {
             gpio_init(cyw_bus_pins[i]);
@@ -90,12 +92,7 @@ void disconnect_from_wifi(void) { // Should not be called unless absolutely sure
 int connect_to_wifi(void) {
     int status;
     if (!is_wifi_init) { // Only initialize if not already active
-        gpio_init(WLAN_PIN);
-        gpio_set_dir(WLAN_PIN, GPIO_OUT);
-        if (gpio_get(WLAN_PIN) == 0) {
-            gpio_put(23, 1);
-        }
-
+        // We don't need to pull the WLAN_PIN high again as initialization does that already
         if ((status = cyw43_arch_init()) != 0) { // RP2 function
             printf("Failure to initialize cyw43_arch with code: %d\n", status);
             return status;
