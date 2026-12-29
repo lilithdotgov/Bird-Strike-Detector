@@ -108,6 +108,7 @@ int connect_to_wifi(void) {
         return status;
     }
 
+    printf("Connected to WiFi successfully!");
     return 0;
 }
 

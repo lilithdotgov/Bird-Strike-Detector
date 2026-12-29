@@ -30,6 +30,9 @@ include(pico_sdk_import.cmake)
 
 project(BWC C CXX ASM)
 
+# Magic to make it a Debug build for now since we want debug messages
+set(CMAKE_BUILD_TYPE Debug CACHE STRING "Choose the type of build." FORCE)
+
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
 
